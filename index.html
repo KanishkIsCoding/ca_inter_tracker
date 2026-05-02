@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>CA Inter Study Tracker</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'DM Sans', 'Segoe UI', sans-serif; background: #f8fafc; min-height: 100vh; padding-bottom: 48px; }
+  button { font-family: inherit; cursor: pointer; }
+  input, select { font-family: inherit; }
+  .header {
+    background: linear-gradient(135deg,#0f172a 0%,#1e293b 55%,#0f3460 100%);
+    padding: 22px 22px 14px; position: sticky; top: 0; z-index: 100;
+    box-shadow: 0 4px 24px rgba(0,0,0,.2);
+  }
+  .header-top { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 10px; }
+  .header-sub { font-size: 10px; font-weight: 700; letter-spacing: 3px; color: #475569; text-transform: uppercase; }
+  .header-title { font-size: 20px; font-weight: 900; color: #fff; letter-spacing: -0.5px; }
+  .header-dates { font-size: 11px; color: #64748b; margin-top: 1px; }
+  .badge-row { display: flex; gap: 7px; flex-wrap: wrap; align-items: center; }
+  .pct-badge { color: #fff; border-radius: 8px; padding: 5px 12px; font-weight: 800; font-size: 12px; }
+  .tabs { display: flex; gap: 3px; margin-top: 14px; background: rgba(255,255,255,.08); border-radius: 10px; padding: 3px; width: fit-content; }
+  .tab-btn { padding: 8px 16px; border-radius: 8px; border: none; font-weight: 600; font-size: 12px; transition: all .2s; }
+  .tab-btn.active { background: #1e293b; color: #fff; }
+  .tab-btn:not(.active) { background: transparent; color: #64748b; }
+  .content { max-width: 900px; margin: 0 auto; padding: 22px 14px 0; }
+  section { margin-bottom: 20px; }
+  .section-label { font-size: 11px; font-weight: 700; color: #94a3b8; text-transform: uppercase; letter-spacing: 1.5px; margin-bottom: 10px; }
+  .countdown-row { display: flex; gap: 12px; flex-wrap: wrap; }
+  .countdown-card { background: var(--c); border: 1.5px solid var(--b); border-radius: 14px; padding: 16px 20px; flex: 1; min-width: 140px; }
+  .cd-days { font-size: 40px; font-weight: 900; line-height: 1; }
+  .cd-lbl { font-size: 10px; font-weight: 700; color: #9ca3af; text-transform: uppercase; letter-spacing: 1.5px; }
+  .cd-title { font-size: 13px; font-weight: 700; color: #1e293b; margin-top: 6px; }
+  .cd-date { font-size: 11px; color: #9ca3af; }
+  .cd-note { font-size: 10px; color: #f97316; margin-top: 5px; font-weight: 600; }
+  .group-row { display: flex; gap: 12px; flex-wrap: wrap; }
+  .group-card { flex: 1; min-width: 230px; background: #fff; border-radius: 16px; padding: 18px 20px; box-shadow: 0 2px 10px rgba(0,0,0,.04); border: 1.5px solid var(--b); }
+  .group-card-top { display: flex; justify-content: space-between; align-items: flex-start; }
+  .group-name { font-weight: 800; font-size: 15px; color: #1e293b; }
+  .group-sub { font-size: 11px; color: #9ca3af; margin-top: 2px; }
+  .stat-row { display: flex; gap: 10px; margin-top: 12px; flex-wrap: wrap; }
+  .stat-item { font-size: 11px; font-weight: 700; }
+  .progress-bar-wrap { margin-top: 10px; background: #f1f5f9; border-radius: 99px; height: 6px; overflow: hidden; }
+  .progress-bar { height: 100%; border-radius: 99px; transition: width .5s; }
+  .paper-section { background: #fff; border-radius: 16px; box-shadow: 0 2px 10px rgba(0,0,0,.04); padding: 16px 18px; display: flex; flex-direction: column; gap: 13px; }
+  .paper-row { }
+  .paper-label-row { display: flex; justify-content: space-between; margin-bottom: 4px; }
+  .paper-name { font-size: 12px; font-weight: 700; color: #1e293b; }
+  .paper-pct { font-size: 12px; font-weight: 800; }
+  .alert-box { background: linear-gradient(135deg,#fff7ed,#fef3c7); border: 1.5px solid #fcd34d; border-radius: 14px; padding: 15px 18px; }
+  .alert-title { font-weight: 800; font-size: 13px; color: #92400e; }
+  .alert-body { font-size: 12px; color: #78350f; margin-top: 5px; line-height: 1.7; }
+  .goals-row { display: flex; gap: 12px; flex-wrap: wrap; }
+  .goal-card { flex: 1; min-width: 110px; background: #fff; border: 1.5px solid var(--b); border-radius: 14px; padding: 13px 15px; box-shadow: 0 2px 8px rgba(0,0,0,.04); }
+  .goal-icon { font-size: 20px; }
+  .goal-value { font-weight: 900; font-size: 18px; margin-top: 3px; }
+  .goal-label { font-size: 11px; color: #9ca3af; font-weight: 600; }
+  .syllabus-hint { font-size: 12px; color: #64748b; background: #fff; border-radius: 10px; padding: 10px 14px; border: 1px solid #e5e7eb; margin-bottom: 14px; }
+  .group-header { display: flex; align-items: center; gap: 10px; border-radius: 12px; padding: 11px 16px; margin-bottom: 10px; border: 1.5px solid var(--b); }
+  .group-header-name { font-weight: 800; font-size: 15px; }
+  .group-header-sub { font-size: 12px; color: #6b7280; }
+  .paper-toggle { width: 100%; background: #fff; border-radius: 12px; padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; border: 1.5px solid #e5e7eb; transition: all .2s; margin-bottom: 0; }
+  .paper-toggle.open { border-radius: 12px 12px 0 0; }
+  .paper-toggle-left { display: flex; align-items: center; gap: 8px; }
+  .paper-toggle-name { font-weight: 700; font-size: 13px; color: #1e293b; }
+  .paper-toggle-count { font-size: 11px; color: #9ca3af; }
+  .paper-toggle-right { display: flex; align-items: center; gap: 10px; }
+  .mini-bar-wrap { width: 72px; height: 5px; background: #f1f5f9; border-radius: 99px; overflow: hidden; }
+  .mini-bar { height: 100%; border-radius: 99px; }
+  .paper-toggle-pct { font-weight: 800; font-size: 12px; min-width: 30px; }
+  .paper-toggle-arrow { color: #9ca3af; font-size: 12px; }
+  .chapter-list { background: #fff; border: 1.5px solid var(--b); border-top: none; border-radius: 0 0 12px 12px; overflow: hidden; margin-bottom: 9px; }
+  .ch-section-label { padding: 5px 16px; font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 1px; }
+  .ch-row { display: flex; align-items: center; justify-content: space-between; padding: 9px 16px; border-top: 1px solid #f1f5f9; }
+  .ch-row:first-child { border-top: none; }
+  .ch-row.even { background: #fafafa; }
+  .ch-row.odd { background: #fff; }
+  .ch-num { color: #d1d5db; margin-right: 8px; font-size: 10px; }
+  .ch-name { font-size: 12px; color: #374151; font-weight: 500; }
+  .status-badge { border: none; border-radius: 6px; padding: 3px 10px; font-size: 11px; font-weight: 700; white-space: nowrap; letter-spacing: .2px; }
+  .mock-header { display: flex; justify-content: space-between; align-items: center; }
+  .mock-title { font-weight: 800; font-size: 16px; color: #1e293b; }
+  .add-btn { background: #1e293b; color: #fff; border: none; border-radius: 8px; padding: 8px 16px; font-weight: 700; font-size: 12px; }
+  .mock-form { background: #fff; border-radius: 14px; padding: 18px; box-shadow: 0 4px 16px rgba(0,0,0,.08); border: 1.5px solid #e5e7eb; display: flex; flex-direction: column; gap: 9px; }
+  .mock-form-title { font-weight: 700; font-size: 13px; color: #1e293b; margin-bottom: 3px; }
+  .mock-form select, .mock-form input { padding: 8px 12px; border-radius: 8px; border: 1.5px solid #e5e7eb; font-size: 12px; background: #f8fafc; width: 100%; }
+  .mock-form-row { display: flex; gap: 8px; }
+  .mock-form-row input { flex: 1; }
+  .form-save { flex: 1; background: #10b981; color: #fff; border: none; border-radius: 8px; padding: 9px; font-weight: 700; font-size: 12px; }
+  .form-cancel { flex: 1; background: #f1f5f9; color: #6b7280; border: none; border-radius: 8px; padding: 9px; font-weight: 700; font-size: 12px; }
+  .mock-empty { text-align: center; color: #9ca3af; padding: 40px 20px; background: #fff; border-radius: 14px; border: 1.5px dashed #e5e7eb; }
+  .mock-card { background: #fff; border-radius: 12px; padding: 13px 16px; display: flex; align-items: center; justify-content: space-between; box-shadow: 0 2px 8px rgba(0,0,0,.04); flex-wrap: wrap; gap: 8px; margin-bottom: 9px; }
+  .mock-card-left { }
+  .mock-card-subject { font-weight: 700; font-size: 13px; color: #1e293b; }
+  .mock-card-date { font-size: 11px; color: #9ca3af; }
+  .mock-card-notes { font-size: 11px; color: #64748b; margin-top: 2px; }
+  .mock-card-right { display: flex; align-items: center; gap: 8px; }
+  .mock-pct { font-size: 22px; font-weight: 900; }
+  .mock-score { font-size: 11px; color: #9ca3af; }
+  .mock-result { font-size: 10px; font-weight: 700; padding: 3px 8px; border-radius: 6px; }
+  .mock-del { background: none; border: none; color: #d1d5db; font-size: 15px; }
+  .goals-page { display: flex; flex-direction: column; gap: 18px; }
+  .goals-page-title { font-weight: 800; font-size: 16px; color: #1e293b; }
+  .goals-card { background: #fff; border-radius: 16px; padding: 18px 20px; box-shadow: 0 2px 10px rgba(0,0,0,.04); border: 1.5px solid #e5e7eb; }
+  .goals-card-title { font-weight: 700; font-size: 13px; margin-bottom: 14px; color: #374151; }
+  .goal-slider-wrap { margin-bottom: 18px; }
+  .goal-slider-row { display: flex; justify-content: space-between; margin-bottom: 5px; }
+  .goal-slider-label { font-size: 12px; font-weight: 600; color: #374151; }
+  .goal-slider-val { font-size: 13px; font-weight: 800; }
+  input[type=range] { width: 100%; }
+  .goal-slider-hints { display: flex; justify-content: space-between; font-size: 10px; color: #9ca3af; }
+  .subject-comp-row { margin-bottom: 14px; }
+  .subject-comp-top { display: flex; justify-content: space-between; margin-bottom: 4px; }
+  .subject-comp-name { font-size: 12px; font-weight: 600; color: #374151; }
+  .subject-comp-pct { font-size: 11px; font-weight: 700; }
+  .subject-comp-hint { font-size: 10px; color: #9ca3af; margin-top: 3px; }
+  .prep-box { background: linear-gradient(135deg,#f0fdf4,#dcfce7); border-radius: 14px; padding: 16px 20px; border: 1.5px solid #bbf7d0; }
+  .prep-title { font-weight: 700; font-size: 13px; color: #15803d; }
+  .prep-body { font-size: 12px; color: #166534; margin-top: 7px; line-height: 1.8; }
+  .footer { text-align: center; color: #cbd5e1; font-size: 10px; margin-top: 36px; }
+  .radial-wrap { position: relative; flex-shrink: 0; }
+  .radial-label { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 14px; }
+  .paper-block { margin-bottom: 9px; }
+  @media(max-width:480px){
+    .header-title { font-size: 16px; }
+    .tabs { flex-wrap: wrap; }
+    .tab-btn { font-size: 11px; padding: 6px 10px; }
+  }
+</style>
+</head>
+<body>
+
+<div id="app"></div>
+
+<script>
+// ── DATA ──────────────────────────────────────────────────────────────────────
+const EXAM_DATES = {
+  g1: { date: new Date("2026-09-03"), label: "Group 1 (Sep 2026)", note: "⚠️ Expected – verify at icai.org" },
+  g2: { date: new Date("2027-01-06"), label: "Group 2 (Jan 2027)", note: "⚠️ Expected – verify at icai.org" },
+};
+
+const SYLLABUS = {
+  "Group 1": {
+    color: "#f97316",
+    accent: "#fff7ed",
+    papers: {
+      "P1: Advanced Accounting": ["Accounting Standards (AS 1–29)","Company Accounts – Share Capital & Debentures","Amalgamation of Companies","Internal Reconstruction","Liquidation of Companies","Departmental & Branch Accounts","Hire Purchase & Instalment Sale","Investment Accounts","Insurance Claims","Partnership Accounts","Dissolution & Conversion of Partnership","Accounts from Incomplete Records","Financial Statements of Not-for-Profit Orgs","Accounting for Trusts","Bank Reconciliation & Special Entities"],
+      "P2: Corporate & Other Laws": ["Introduction to Company Law","Incorporation of Company","Memorandum & Articles of Association","Prospectus & Allotment of Securities","Share Capital & Debentures","Acceptance of Deposits","Charges & Registration","Management & Administration","Accounts of Companies","Audit & Auditors","Dividend","Winding Up","LLP Law","The General Clauses Act","Interpretation of Statutes","The Foreign Exchange Management Act"],
+      "P3: Taxation": ["Basic Concepts of Income Tax","Residence & Scope of Total Income","Incomes Exempt from Tax","Income from Salaries","Income from House Property","Profits & Gains of Business/Profession","Capital Gains","Income from Other Sources","Income of Other Persons (Clubbing)","Set-off & Carry Forward of Losses","Deductions from Gross Total Income","Assessment of Various Entities","Tax Liability & Return Filing","GST – Basics & Supply","GST – Time, Value & Place of Supply","GST – Exemptions","GST – Input Tax Credit","GST – Registration","GST – Returns & Payment","GST – Composition Scheme"],
+    }
+  },
+  "Group 2": {
+    color: "#6366f1",
+    accent: "#eef2ff",
+    papers: {
+      "P4: Cost & Management Accounting": ["Introduction to Cost Accounting","Material Cost","Labour Cost","Direct Expenses & Overheads","Activity Based Costing","Cost Records & Cost Audit","Job & Batch Costing","Process Costing","Joint & By-Product Costing","Service Sector Costing","Standard Costing","Marginal Costing","Budget & Budgetary Control","Decision Making – Special Topics"],
+      "P5: Auditing & Code of Ethics": ["Nature & Objectives of Audit","Audit Strategy, Planning & Programme","Audit Documentation & Evidence","Risk Assessment & Internal Control","Audit of Items of Financial Statements","Audit Report","Audit of Banks","Company Audit","Audit of Consolidated Financial Statements","Special Features of Audit of Public Sector","Code of Ethics","Digital Audit & IT Environment"],
+      "P6: FM & Strategic Management": ["Scope & Objectives of Financial Mgmt","Types of Financing","Financial Analysis & Planning","Cost of Capital","Financing Decisions – Capital Structure","Investment Decisions – Capital Budgeting","Dividend Decisions","Management of Working Capital","Introduction to Strategic Management","Strategic Analysis – External Environment","Strategic Analysis – Internal Environment","Strategic Choices","Strategy Implementation","Evaluation & Control"],
+    }
+  }
+};
+
+const STATUS_OPTIONS = [
+  { label: "Not Started",   color: "#e5e7eb", text: "#6b7280", emoji: "⬜" },
+  { label: "In Progress",   color: "#fef3c7", text: "#d97706", emoji: "🟡" },
+  { label: "Revision Done", color: "#dbeafe", text: "#2563eb", emoji: "🔵" },
+  { label: "Completed",     color: "#dcfce7", text: "#16a34a", emoji: "✅" },
+];
+
+function buildInitialStatuses() {
+  const s = {};
+  SYLLABUS["Group 1"].papers["P1: Advanced Accounting"].forEach((ch, i) => {
+    s[`Group 1||P1: Advanced Accounting||${ch}`] = i < 6 ? "Completed" : "Not Started";
+  });
+  SYLLABUS["Group 1"].papers["P2: Corporate & Other Laws"].forEach((ch, i) => {
+    s[`Group 1||P2: Corporate & Other Laws||${ch}`] = i < 5 ? "Completed" : "Not Started";
+  });
+  SYLLABUS["Group 1"].papers["P3: Taxation"].forEach((ch, i) => {
+    const key = `Group 1||P3: Taxation||${ch}`;
+    if (i < 13) s[key] = "Not Started";
+    else if (i <= 16) s[key] = "Completed";
+    else s[key] = "Not Started";
+  });
+  Object.entries(SYLLABUS["Group 2"].papers).forEach(([paper, chs]) => {
+    chs.forEach(ch => { s[`Group 2||${paper}||${ch}`] = "Not Started"; });
+  });
+  return s;
+}
+
+// ── STATE ─────────────────────────────────────────────────────────────────────
+let state = {
+  statuses: (() => { try { const s = localStorage.getItem("ca_statuses_v3"); return s ? JSON.parse(s) : buildInitialStatuses(); } catch { return buildInitialStatuses(); } })(),
+  mockTests: (() => { try { return JSON.parse(localStorage.getItem("ca_mocks") || "[]"); } catch { return []; } })(),
+  weeklyGoal: parseInt(localStorage.getItem("ca_weekly") || "5"),
+  dailyGoal: parseInt(localStorage.getItem("ca_daily") || "2"),
+  activeTab: "dashboard",
+  expandedPaper: null,
+  showMockForm: false,
+  newMock: { subject: "", score: "", maxScore: "100", date: new Date().toISOString().slice(0,10), notes: "" },
+};
+
+function save() {
+  localStorage.setItem("ca_statuses_v3", JSON.stringify(state.statuses));
+  localStorage.setItem("ca_mocks", JSON.stringify(state.mockTests));
+  localStorage.setItem("ca_weekly", state.weeklyGoal);
+  localStorage.setItem("ca_daily", state.dailyGoal);
+}
+
+// ── HELPERS ───────────────────────────────────────────────────────────────────
+function daysLeft(date) { return Math.max(0, Math.ceil((date - new Date()) / 86400000)); }
+
+function getStatusIndex(s) { return STATUS_OPTIONS.findIndex(o => o.label === s); }
+
+function cycleStatus(key) {
+  const cur = state.statuses[key] || "Not Started";
+  state.statuses[key] = STATUS_OPTIONS[(getStatusIndex(cur) + 1) % 4].label;
+  save();
+  render();
+}
+
+function getGroupStats(g) {
+  const keys = Object.entries(SYLLABUS[g].papers).flatMap(([p, chs]) => chs.map(ch => `${g}||${p}||${ch}`));
+  const done   = keys.filter(k => state.statuses[k] === "Completed").length;
+  const inProg = keys.filter(k => state.statuses[k] === "In Progress").length;
+  const rev    = keys.filter(k => state.statuses[k] === "Revision Done").length;
+  return { total: keys.length, done, inProg, rev, notStarted: keys.length - done - inProg - rev, pct: Math.round((done / keys.length) * 100) };
+}
+
+function getPaperStats(g, p) {
+  const chs = SYLLABUS[g].papers[p];
+  const done = chs.filter(ch => state.statuses[`${g}||${p}||${ch}`] === "Completed").length;
+  return { done, total: chs.length, pct: Math.round((done / chs.length) * 100) };
+}
+
+function getAllPct() {
+  const all = Object.entries(SYLLABUS).flatMap(([g, gv]) =>
+    Object.entries(gv.papers).flatMap(([p, chs]) => chs.map(ch => `${g}||${p}||${ch}`))
+  );
+  return Math.round((all.filter(k => state.statuses[k] === "Completed").length / all.length) * 100);
+}
+
+// ── RENDER HELPERS ────────────────────────────────────────────────────────────
+function radialSVG(pct, color, size = 76) {
+  const r = (size - 12) / 2;
+  const circ = 2 * Math.PI * r;
+  const dash = (pct / 100) * circ;
+  return `<div class="radial-wrap" style="width:${size}px;height:${size}px;">
+    <svg width="${size}" height="${size}" style="transform:rotate(-90deg)">
+      <circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="#f0f0f0" stroke-width="8"/>
+      <circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="${color}" stroke-width="8"
+        stroke-dasharray="${dash} ${circ}" stroke-linecap="round"/>
+    </svg>
+    <div class="radial-label" style="color:${color};">${pct}%</div>
+  </div>`;
+}
+
+function statusBadgeHTML(status, key) {
+  const s = STATUS_OPTIONS.find(o => o.label === status) || STATUS_OPTIONS[0];
+  return `<button class="status-badge" style="background:${s.color};color:${s.text};" onclick="cycleStatus(${JSON.stringify(key)})" title="Click to cycle status">${s.emoji} ${s.label}</button>`;
+}
+
+function countdownCardHTML(examKey) {
+  const { date, label, note } = EXAM_DATES[examKey];
+  const days = daysLeft(date);
+  const color = examKey === "g1" ? "#f97316" : "#6366f1";
+  const dateStr = date.toLocaleDateString("en-IN", { day:"numeric", month:"short", year:"numeric" });
+  return `<div class="countdown-card" style="--c:${color}10;--b:${color}30;">
+    <div class="cd-days" style="color:${color};">${days}</div>
+    <div class="cd-lbl">days left</div>
+    <div class="cd-title">${label}</div>
+    <div class="cd-date">${dateStr}</div>
+    <div class="cd-note">${note}</div>
+  </div>`;
+}
+
+// ── TAB: DASHBOARD ────────────────────────────────────────────────────────────
+function dashboardHTML() {
+  const g1s = getGroupStats("Group 1");
+  const g2s = getGroupStats("Group 2");
+  const daysG1 = daysLeft(EXAM_DATES.g1.date);
+
+  const groupCards = [["Group 1", g1s, "#f97316"], ["Group 2", g2s, "#6366f1"]].map(([g, st, col]) => `
+    <div class="group-card" style="--b:${col}20;">
+      <div class="group-card-top">
+        <div>
+          <div class="group-name">${g}</div>
+          <div class="group-sub">${st.total} chapters total</div>
+        </div>
+        ${radialSVG(st.pct, col)}
+      </div>
+      <div class="stat-row">
+        <span class="stat-item" style="color:#16a34a;">✅ Done: ${st.done}</span>
+        <span class="stat-item" style="color:#2563eb;">🔵 Revision: ${st.rev}</span>
+        <span class="stat-item" style="color:#d97706;">🟡 In Prog: ${st.inProg}</span>
+        <span class="stat-item" style="color:#9ca3af;">⬜ Pending: ${st.notStarted}</span>
+      </div>
+      <div class="progress-bar-wrap"><div class="progress-bar" style="width:${st.pct}%;background:${col};"></div></div>
+    </div>`).join("");
+
+  const paperBars = Object.entries(SYLLABUS).flatMap(([g, gv]) =>
+    Object.entries(gv.papers).map(([p]) => {
+      const { done, total, pct } = getPaperStats(g, p);
+      return `<div class="paper-row">
+        <div class="paper-label-row">
+          <div class="paper-name">${p}</div>
+          <div class="paper-pct" style="color:${gv.color};">${done}/${total} · ${pct}%</div>
+        </div>
+        <div class="progress-bar-wrap"><div class="progress-bar" style="width:${pct}%;background:${gv.color};"></div></div>
+      </div>`;
+    })
+  ).join("");
+
+  const daysG2 = daysLeft(EXAM_DATES.g2.date);
+  const goalCards = [
+    { l:"Daily Target", v:`${state.dailyGoal} ch/day`, i:"📅", c:"#10b981" },
+    { l:"Weekly Target", v:`${state.weeklyGoal} ch/wk`, i:"📆", c:"#6366f1" },
+    { l:"Mock Tests", v:state.mockTests.length, i:"📝", c:"#f97316" },
+  ].map(({l, v, i, c}) => `
+    <div class="goal-card" style="--b:${c}20;">
+      <div class="goal-icon">${i}</div>
+      <div class="goal-value" style="color:${c};">${v}</div>
+      <div class="goal-label">${l}</div>
+    </div>`).join("");
+
+  return `
+    <section>
+      <div class="section-label">⏳ Exam Countdown</div>
+      <div class="countdown-row">${countdownCardHTML("g1")}${countdownCardHTML("g2")}</div>
+    </section>
+    <section>
+      <div class="section-label">📊 Group Progress</div>
+      <div class="group-row">${groupCards}</div>
+    </section>
+    <section>
+      <div class="section-label">📚 Paper-wise Progress</div>
+      <div class="paper-section">${paperBars}</div>
+    </section>
+    <div class="alert-box">
+      <div class="alert-title">⚡ Priority Alert — Direct Tax is untouched!</div>
+      <div class="alert-body">DT (13 chapters) = 50 marks in P3. You have <strong>${daysG1} days</strong> to G1. Finish remaining IDT + Law chapters first, then attack DT. Don't leave it for last!</div>
+    </div>
+    <section>
+      <div class="section-label">🎯 Active Goals</div>
+      <div class="goals-row">${goalCards}</div>
+    </section>`;
+}
+
+// ── TAB: SYLLABUS ─────────────────────────────────────────────────────────────
+function syllabusHTML() {
+  let html = `<div class="syllabus-hint">💡 Tap any status badge to cycle: ⬜ Not Started → 🟡 In Progress → 🔵 Revision Done → ✅ Completed</div>`;
+
+  Object.entries(SYLLABUS).forEach(([g, gv]) => {
+    const gs = getGroupStats(g);
+    html += `<div>
+      <div class="group-header" style="--b:${gv.color}30;background:${gv.color}15;">
+        <span class="group-header-name" style="color:${gv.color};">${g}</span>
+        <span class="group-header-sub">— ${gs.pct}% done · ${gs.done}/${gs.total} chapters</span>
+      </div>`;
+
+    Object.entries(gv.papers).forEach(([paper, chapters]) => {
+      const key = `${g}||${paper}`;
+      const isOpen = state.expandedPaper === key;
+      const { done, total, pct } = getPaperStats(g, paper);
+      const isTax = paper === "P3: Taxation";
+
+      html += `<div class="paper-block">
+        <button class="paper-toggle ${isOpen ? "open" : ""}" style="border-color:${isOpen ? gv.color : "#e5e7eb"};" onclick="togglePaper(${JSON.stringify(key)})">
+          <div class="paper-toggle-left">
+            <span class="paper-toggle-name">${paper}</span>
+            <span class="paper-toggle-count">${done}/${total}</span>
+          </div>
+          <div class="paper-toggle-right">
+            <div class="mini-bar-wrap"><div class="mini-bar" style="width:${pct}%;background:${gv.color};"></div></div>
+            <span class="paper-toggle-pct" style="color:${gv.color};">${pct}%</span>
+            <span class="paper-toggle-arrow">${isOpen ? "▲" : "▼"}</span>
+          </div>
+        </button>`;
+
+      if (isOpen) {
+        html += `<div class="chapter-list" style="--b:${gv.color}25;">`;
+        chapters.forEach((ch, i) => {
+          const chKey = `${g}||${paper}||${ch}`;
+          const status = state.statuses[chKey] || "Not Started";
+          if (isTax && i === 0) html += `<div class="ch-section-label" style="background:#fef9c3;color:#92400e;">📘 Direct Tax (DT) — 13 chapters · Not started yet!</div>`;
+          if (isTax && i === 13) html += `<div class="ch-section-label" style="background:#f0fdf4;color:#166534;">📗 Indirect Tax / GST (IDT) — 7 chapters</div>`;
+          html += `<div class="ch-row ${i % 2 === 0 ? "even" : "odd"}">
+            <div class="ch-name"><span class="ch-num">${String(i+1).padStart(2,"0")}</span>${ch}</div>
+            ${statusBadgeHTML(status, chKey)}
+          </div>`;
+        });
+        html += `</div>`;
+      }
+
+      html += `</div>`;
+    });
+
+    html += `</div>`;
+  });
+
+  return html;
+}
+
+// ── TAB: MOCK TESTS ───────────────────────────────────────────────────────────
+function mockTestsHTML() {
+  const paperOptions = Object.entries(SYLLABUS).flatMap(([g, gv]) =>
+    Object.keys(gv.papers).map(p => `<option value="${p}">${g} — ${p}</option>`)
+  ).join("") + `<option value="Full Group 1 Mock">Full Group 1 Mock</option><option value="Full Group 2 Mock">Full Group 2 Mock</option><option value="Full Syllabus Mock">Full Syllabus Mock</option>`;
+
+  const formHTML = state.showMockForm ? `
+    <div class="mock-form">
+      <div class="mock-form-title">Log a Mock Test</div>
+      <select id="mock-subject" onchange="updateNewMock('subject',this.value)">
+        <option value="">Select Paper / Subject</option>${paperOptions}
+      </select>
+      <div class="mock-form-row">
+        <input type="number" id="mock-score" placeholder="Score" value="${state.newMock.score}" oninput="updateNewMock('score',this.value)"/>
+        <input type="number" id="mock-max" placeholder="Out of" value="${state.newMock.maxScore}" oninput="updateNewMock('maxScore',this.value)"/>
+        <input type="date" id="mock-date" value="${state.newMock.date}" oninput="updateNewMock('date',this.value)"/>
+      </div>
+      <input type="text" id="mock-notes" placeholder="Notes (optional)" value="${state.newMock.notes}" oninput="updateNewMock('notes',this.value)"/>
+      <div class="mock-form-row">
+        <button class="form-save" onclick="saveMock()">Save</button>
+        <button class="form-cancel" onclick="toggleMockForm()">Cancel</button>
+      </div>
+    </div>` : "";
+
+  const mockCardsHTML = state.mockTests.length === 0
+    ? `<div class="mock-empty">No mock tests logged yet. Add your first one! 📝</div>`
+    : [...state.mockTests].reverse().map(m => {
+        const pct = Math.round((+m.score / +m.maxScore) * 100);
+        const pass = pct >= 40;
+        const dateStr = new Date(m.date).toLocaleDateString("en-IN", { day:"numeric", month:"short", year:"numeric" });
+        return `<div class="mock-card" style="border-color:${pass ? "#dcfce7" : "#fee2e2"};">
+          <div class="mock-card-left">
+            <div class="mock-card-subject">${m.subject}</div>
+            <div class="mock-card-date">${dateStr}</div>
+            ${m.notes ? `<div class="mock-card-notes">${m.notes}</div>` : ""}
+          </div>
+          <div class="mock-card-right">
+            <span class="mock-pct" style="color:${pass ? "#16a34a" : "#dc2626"};">${pct}%</span>
+            <span class="mock-score">${m.score}/${m.maxScore}</span>
+            <span class="mock-result" style="background:${pass?"#dcfce7":"#fee2e2"};color:${pass?"#16a34a":"#dc2626"};">${pass?"PASS":"FAIL"}</span>
+            <button class="mock-del" onclick="deleteMock(${m.id})">✕</button>
+          </div>
+        </div>`;
+      }).join("");
+
+  return `
+    <div class="mock-header">
+      <div class="mock-title">📝 Mock Test Log</div>
+      <button class="add-btn" onclick="toggleMockForm()">${state.showMockForm ? "Close" : "+ Add Test"}</button>
+    </div>
+    ${formHTML}
+    ${mockCardsHTML}`;
+}
+
+// ── TAB: GOALS ────────────────────────────────────────────────────────────────
+function goalsHTML() {
+  const sliders = [
+    { label:"Daily Chapter Target", value:state.dailyGoal, key:"dailyGoal", color:"#10b981" },
+    { label:"Weekly Chapter Target", value:state.weeklyGoal, key:"weeklyGoal", color:"#6366f1" },
+  ].map(({ label, value, key, color }) => `
+    <div class="goal-slider-wrap">
+      <div class="goal-slider-row">
+        <span class="goal-slider-label">${label}</span>
+        <span class="goal-slider-val" style="color:${color};">${value} chapters</span>
+      </div>
+      <input type="range" min="1" max="20" value="${value}" style="accent-color:${color};" oninput="updateGoal('${key}',+this.value)"/>
+      <div class="goal-slider-hints"><span>1</span><span>20</span></div>
+    </div>`).join("");
+
+  const subjectBars = Object.entries(SYLLABUS).flatMap(([g, gv]) =>
+    Object.entries(gv.papers).map(([p]) => {
+      const { done, total, pct } = getPaperStats(g, p);
+      return `<div class="subject-comp-row">
+        <div class="subject-comp-top">
+          <span class="subject-comp-name">${p}</span>
+          <span class="subject-comp-pct" style="color:${gv.color};">${done}/${total} · ${pct}%</span>
+        </div>
+        <div class="progress-bar-wrap" style="height:7px;"><div class="progress-bar" style="width:${pct}%;background:${gv.color};height:7px;"></div></div>
+        <div class="subject-comp-hint">${total-done > 0 ? `${total-done} chapters remaining` : "🎉 All done!"}</div>
+      </div>`;
+    })
+  ).join("");
+
+  const daysG1 = daysLeft(EXAM_DATES.g1.date);
+  const daysG2 = daysLeft(EXAM_DATES.g2.date);
+
+  return `
+    <div class="goals-page-title">🎯 Study Targets</div>
+    <div class="goals-card">
+      <div class="goals-card-title">📅 Daily & Weekly Targets</div>
+      ${sliders}
+    </div>
+    <div class="goals-card">
+      <div class="goals-card-title">📊 Subject-wise Completion</div>
+      ${subjectBars}
+    </div>
+    <div class="prep-box">
+      <div class="prep-title">💡 Your Personalised Prep Plan</div>
+      <div class="prep-body">
+        <strong>Immediate (now → 30 days):</strong> Finish 3 remaining IDT chapters + Law chapters 6–16<br/>
+        <strong>Next (30–90 days):</strong> Cover all 13 DT chapters — this is your biggest gap!<br/>
+        <strong>Then (90–120 days):</strong> Full G1 revision + mock tests before Sep 2026<br/>
+        <strong>After G1 exam:</strong> Start Group 2 — ${daysG2} days still available for all 40 G2 chapters 💪
+      </div>
+    </div>`;
+}
+
+// ── MAIN RENDER ───────────────────────────────────────────────────────────────
+function render() {
+  const g1s = getGroupStats("Group 1");
+  const g2s = getGroupStats("Group 2");
+  const overallPct = getAllPct();
+
+  const tabs = ["dashboard","syllabus","mock tests","goals"];
+  const tabBtns = tabs.map(t => `<button class="tab-btn ${state.activeTab === t ? "active" : ""}" onclick="switchTab('${t}')">${t.charAt(0).toUpperCase()+t.slice(1)}</button>`).join("");
+
+  let tabContent = "";
+  if (state.activeTab === "dashboard") tabContent = dashboardHTML();
+  else if (state.activeTab === "syllabus") tabContent = syllabusHTML();
+  else if (state.activeTab === "mock tests") tabContent = mockTestsHTML();
+  else if (state.activeTab === "goals") tabContent = goalsHTML();
+
+  document.getElementById("app").innerHTML = `
+    <div class="header">
+      <div class="header-top">
+        <div>
+          <div class="header-sub">ICAI · New Scheme</div>
+          <div class="header-title">CA Inter Study Tracker</div>
+          <div class="header-dates">G1: Sep 2026 · G2: Jan 2027</div>
+        </div>
+        <div class="badge-row">
+          <span class="pct-badge" style="background:#f97316;">G1: ${g1s.pct}%</span>
+          <span class="pct-badge" style="background:#6366f1;">G2: ${g2s.pct}%</span>
+          <span class="pct-badge" style="background:#10b981;">All: ${overallPct}%</span>
+        </div>
+      </div>
+      <div class="tabs">${tabBtns}</div>
+    </div>
+    <div class="content">
+      ${tabContent}
+    </div>
+    <div class="footer">Progress auto-saved · Tap any badge to update status · Exam dates are expected, verify at icai.org</div>`;
+}
+
+// ── ACTIONS ───────────────────────────────────────────────────────────────────
+function switchTab(t) { state.activeTab = t; render(); }
+
+function togglePaper(key) {
+  state.expandedPaper = state.expandedPaper === key ? null : key;
+  render();
+}
+
+function toggleMockForm() { state.showMockForm = !state.showMockForm; render(); }
+
+function updateNewMock(field, value) { state.newMock[field] = value; }
+
+function saveMock() {
+  const m = state.newMock;
+  if (!m.subject || !m.score) return;
+  state.mockTests.push({ ...m, id: Date.now() });
+  state.newMock = { subject:"", score:"", maxScore:"100", date: new Date().toISOString().slice(0,10), notes:"" };
+  state.showMockForm = false;
+  save();
+  render();
+}
+
+function deleteMock(id) {
+  state.mockTests = state.mockTests.filter(x => x.id !== id);
+  save();
+  render();
+}
+
+function updateGoal(key, val) {
+  state[key] = val;
+  save();
+  render();
+}
+
+// ── INIT ──────────────────────────────────────────────────────────────────────
+render();
+</script>
+</body>
+</html>
